@@ -12,7 +12,7 @@ An exact upper bound on the number of chess positions, and a general formula for
 
 A position here is an arrangement of the men on the board.
 
-For comparison, John Tromp estimates the number of legal positions at about 4.8 × 10<sup>44</sup>. That figure is a statistical estimate, made by sampling random positions and checking which are legal, not a proven count. The bound here is proven but much larger, because it keeps many arrangements that could never arise in a game, such as both kings in check.
+For comparison, John Tromp estimates the number of legal positions at about 4.8 × 10<sup>44</sup>. That figure is a statistical estimate, made by sampling random positions and checking which are legal, not a proven count. His positions also record whose turn it is and the castling and en passant rights, which are not counted here. The bound here is proven but much larger, because it keeps many arrangements that could never arise in a game, such as both kings in check.
 
 ## Background
 
@@ -38,15 +38,16 @@ $$
 
 Here $z$ is the number of kinds kept as a full pair and $y$ the number kept as a single piece. The 6 is the number of kinds that come in pairs. The 8 came from the total: there are 14 pieces (kings and pawns excluded), and $14 - 6 = 8$ is the number of kinds of any size, the six pairs plus the two queens.
 
-That suggests a way to generalize, by writing everything in terms of the total number of pieces $N$ and subtracting. It works for chess, but it gets awkward quickly. For an army with groups of size 1, 2 and 3, the number of kinds is $N - a_2 - 2a_3$, and every further size adds another correction term. The expression needs both $N$ and the group counts, and the pattern behind it is hidden by the bookkeeping.
+That suggests a way to generalize, by writing everything in terms of the total number of pieces $t$ and subtracting. It works for chess, but it gets awkward quickly. For an army with groups of size 1, 2 and 3, the number of kinds is $t - a_2 - 2a_3$, where $a_j$ is the number of kinds with exactly $j$ copies, and every further size adds another correction term. The expression needs both $t$ and the group counts, and the pattern behind it is hidden by the bookkeeping.
 
-The generalization below drops $N$ and uses only the group counts. The step that makes it work is seeing that the 8 is not "14 minus 6" but "the number of kinds with at least one copy". Likewise, the 6 is the number of kinds with at least two copies. Writing each level in terms of how many kinds reach that size gives a pattern that extends to any number of sizes, and it makes the proof straightforward. The chess project kept the form with 14 because the total number of pieces was needed elsewhere in the bound, to count the squares those pieces occupy.
+The generalization below drops $t$ and uses only the group counts. The step that makes it work is seeing that the 8 is not "14 minus 6" but "the number of kinds with at least one copy". Likewise, the 6 is the number of kinds with at least two copies. Writing each level in terms of how many kinds reach that size gives a pattern that extends to any number of sizes, and it makes the proof straightforward. The chess project kept the form with 14 because the total number of pieces was needed elsewhere in the bound, to count the squares those pieces occupy.
 
 ### Notation
 
 * $a_j$ is the number of kinds with exactly $j$ copies. Standard chess has $a_2 = 6$ and $a_1 = 2$.
 * $A_j = a_j + a_{j+1} + \cdots + a_M$ is the number of kinds with **at least** $j$ copies, where $M$ is the largest number of copies. In chess, $A_2 = 6$ and $A_1 = 8$.
 * $i_j$ is the number of kinds that keep exactly $j$ copies in a given combination.
+* $N$ is the number of combinations.
 
 The cumulative counts $A_j$ are the key idea. A kind with $j$ copies can also be thought of as a kind with $j-1$ copies, $j-2$ copies, and so on, once the choices for its larger sizes have been counted. That is why it appears in every level at or below its size.
 
@@ -111,6 +112,44 @@ pieces:  0  1   2   3    4    5    6    7    8    9   10  11  12 13 14
 count:   1  8  34  98  211  356  483  534  483  356  211  98  34  8  1
 ```
 
+### A wider version: many containers
+
+Keeping some copies of each kind is the same as putting every piece into one of two containers, "on the board" or "off the board". That view generalizes further, to a separate problem of mine called *Constrained Hierarchical Selection*:
+
+* there are $m$ types of objects, with $n_i$ identical objects of type $i$;
+* there are $s_j$ containers of type $j$, identical to each other and with no limit on what they hold;
+* a container of type $j$ accepts only objects of types $1, \ldots, j$;
+* every object must be placed, and $T(n_1, \ldots, n_m; s_1, \ldots, s_m)$ is the number of ways to do it.
+
+The two formulas do not count the same thing in general. The count above is one case of $T$: two different containers that both accept every kind. In the notation of $T$, add a type $m+1$ with no objects and take one container of type $m$ and one of type $m+1$:
+
+$$
+T(n_1, \ldots, n_m, 0;\; 0, \ldots, 0, 1, 1) \;=\; \prod_{i=1}^{m}(n_i+1).
+$$
+
+With the chess numbers, six types with $n_i = 2$ and two with $n_i = 1$, this is $3^6 \cdot 2^2 = 2916$.
+
+When a type has two or more containers, there is in general no such simple product, because those containers are identical. In every case $T$ is the coefficient of $x_1^{n_1} \cdots x_m^{n_m}$ in a product of generating functions:
+
+$$
+\prod_{j=1}^{m} H_j^{(s_j)}, \qquad
+H_j^{(s)} = \sum_{\lambda \vdash s}\frac{1}{z_\lambda}\prod_{k\in\lambda}\,\prod_{i=1}^{j}\frac{1}{1-x_i^{k}},
+$$
+
+where $\lambda$ runs over the partitions of $s$ and $s!/z_\lambda$ is the number of permutations of $s$ things with cycle type $\lambda$. For example, $T(2, 2; 2, 2) = 12$.
+
+These containers have no size limit, so $T$ does not replace Part 2, where each square holds at most one man.
+
+### Proofs in Lean
+
+The [lean](lean/README.md) folder has proofs, checked by the Lean proof assistant, of the nested sum, both closed forms, the generating polynomial, the formula for $T$, and the relation between the two counts. It also has the count in Part 2: for every board and army, the sum equals the number of arrangements that satisfy the three rules, and for standard chess that number is exactly
+
+```
+23937533792747905898433845980097921846050276105440
+```
+
+That every legal position satisfies the three rules is argued in Part 2, not in Lean. The app's JavaScript is tested, not proved, and it computed the numbers for the other games in [the table below](#other-games).
+
 ### Back to the chess bound
 
 The corrected bound sums over every material each side could have, and that set is built from the same counts. Leave promotions out for a moment and look at one side: its queen, rooks, bishops and knights are three kinds with two copies and one kind with one copy, so the general expression gives $3^3 \cdot 2 = 54$ piece combinations. With 0 to 8 pawns, that makes $9 \cdot 54 = 486$ materials per side, and $486^2 = 81 \cdot 2916$ pairs for both sides, matching the 2,916 combinations above times the pawn choices.
@@ -129,14 +168,20 @@ Every arrangement of men on the board such that
 2. no pawn stands on the first or last rank;
 3. each side's material can be reached from the starting army by captures and promotions. A side with $p$ pawns can have at most $8 - p$ promoted pieces, where a promoted piece is any copy beyond the starting count of queens (1), rooks (2), bishops (2) or knights (2).
 
-Every legal position satisfies all three, so the count is an upper bound on the number of legal positions. There are 8,694 possible materials per side, so the sum covers 75,585,636 pairs of materials.
+Every legal position satisfies all three, for these reasons:
+
+1. Each side starts with one king, and a king is never captured or promoted to.
+2. Pawns start on their side's second rank, only move forward, and must promote on reaching the last rank.
+3. Captures only remove men, and each promotion uses up one of a side's eight pawns. So a side with $p$ pawns left has promoted at most $8 - p$ times, and it has at most that many pieces beyond the starting counts.
+
+So the count is an upper bound on the number of legal positions. There are 8,694 possible materials per side, so the sum covers 75,585,636 pairs of materials.
 
 ### The formula
 
-For White's material $W$ and Black's material $B$, let $p_W$ and $p_B$ be the numbers of pawns, $n$ the number of kings and other pieces together, and $c$ the size of each group of identical pieces (for example $c = 2$ for a pair of white rooks). Then
+Let $L$ be the number of legal positions. For White's material $W$ and Black's material $B$, let $p_W$ and $p_B$ be the numbers of pawns, $n$ the number of kings and other pieces together, and $c$ the size of each group of identical pieces (for example $c = 2$ for a pair of white rooks). Then
 
 $$
-N \;\le\; \sum_{W,\,B}\;
+L \;\le\; \sum_{W,\,B}\;
 \underbrace{\binom{48}{p_W+p_B}}_{\text{pawn squares}}\cdot
 \underbrace{\binom{p_W+p_B}{p_W}}_{\text{pawn colours}}\cdot
 \underbrace{\binom{64-p_W-p_B}{n}}_{\text{piece squares}}\cdot
@@ -166,7 +211,7 @@ The bound is far above Tromp's estimate of legal positions because it does not r
 
 * positions where the side not to move is in check, or both kings are in check;
 * kings on adjacent squares;
-* pawn structures that captures could never produce (for example, a side with eight promoted pieces while the opponent still has all its pawns);
+* pawn structures that captures could never produce (for example, a side with eight promoted pieces and all its starting pieces while the opponent still has all its pawns: each of the eight pawns would have had to capture to get past the pawn in its file, and the opponent has only seven pieces to lose);
 * bishops on squares of the wrong colour for the pawns that would have had to promote into them.
 
 Each of these is a possible refinement.
@@ -176,7 +221,7 @@ Each of these is a possible refinement.
 The same counting works for any board and army, which is the question the generalization started from: what if chess had more piece types, more copies of each, or a different board? The rules generalize directly. Pawns may stand on any rank except the first and last, so a board with $r$ ranks and $f$ files has $(r-2)f$ pawn squares and $rf$ squares in all. Each side has one king, and extra copies of a piece only come from promoting that side's pawns into piece types that allow it.
 
 $$
-N \;\le\; \sum_{W,\,B}\binom{(r-2)f}{p_W+p_B}\binom{p_W+p_B}{p_W}\binom{rf-p_W-p_B}{n}\frac{n!}{\prod c!}
+L \;\le\; \sum_{W,\,B}\binom{(r-2)f}{p_W+p_B}\binom{p_W+p_B}{p_W}\binom{rf-p_W-p_B}{n}\frac{n!}{\prod c!}
 $$
 
 | Game | Board | Army per side, besides the king | Materials per side | Positions at most |
@@ -216,6 +261,7 @@ styles.css
 src/counting.js         all of the mathematics, exact BigInt arithmetic
 src/app.js              the interface and visualizations
 tests/counting.test.js  tests, including brute-force checks
+lean/                   proofs of the counting formulas in Lean 4
 package.json            lets `npm test` run the tests
 .github/workflows/      runs the tests on every push
 .nojekyll               tells GitHub Pages to serve the files as they are
