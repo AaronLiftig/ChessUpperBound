@@ -148,7 +148,7 @@ I have proofs, checked by the Lean proof assistant, of the nested sum, both clos
 23937533792747905898433845980097921846050276105440
 ```
 
-The proofs are kept with my other Lean proofs in a separate repository, `math-research`, which is not public yet. Earlier versions are in the git history of this repository, up to commit `34855b0`.
+The proofs are kept with my other Lean proofs in [math-research](https://github.com/AaronLiftig/math-research), in the folders [Counting](https://github.com/AaronLiftig/math-research/tree/main/MathResearch/Counting) and [Chess](https://github.com/AaronLiftig/math-research/tree/main/MathResearch/Chess). Earlier versions are in the git history of this repository, up to commit `34855b0`.
 
 That every legal position satisfies the three rules is argued in Part 2, not in Lean. The app's JavaScript is tested, not proved, and it computed the numbers for the other games in [the table below](#other-games).
 
