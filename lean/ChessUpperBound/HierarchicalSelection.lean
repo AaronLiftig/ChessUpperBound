@@ -1148,4 +1148,13 @@ theorem example_two_list :
         {![1, 1], ![1, 1]}} := by
   decide +kernel
 
+/-! ### The size of `N` (section 4) -/
+
+/-- Section 4: `N = ∏ (n_i + 1)` is at least `2^m` when every type has an object, so it grows
+exponentially with the number `m` of types. -/
+theorem two_pow_le_contents {m : ℕ} (n : Fin m → ℕ) (hn : ∀ i, 1 ≤ n i) :
+    2 ^ m ≤ ∏ i, (n i + 1) := by
+  calc 2 ^ m = ∏ _i : Fin m, 2 := by simp
+    _ ≤ ∏ i, (n i + 1) := Finset.prod_le_prod fun i _ => by have := hn i; omega
+
 end ChessUpperBound
