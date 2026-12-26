@@ -1,5 +1,0 @@
-import ChessUpperBound.Combinations
-import ChessUpperBound.HierarchicalSelection
-import ChessUpperBound.Positions
-import ChessUpperBound.Relation
-import ChessUpperBound.StandardChess
