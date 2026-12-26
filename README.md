@@ -142,11 +142,13 @@ These containers have no size limit, so $T$ does not replace Part 2, where each 
 
 ### Proofs in Lean
 
-The [lean](lean/README.md) folder has proofs, checked by the Lean proof assistant, of the nested sum, both closed forms, the generating polynomial, the formula for $T$, and the relation between the two counts. It also has the count in Part 2: for every board and army, the sum equals the number of arrangements that satisfy the three rules, and for standard chess that number is exactly
+I have proofs, checked by the Lean proof assistant, of the nested sum, both closed forms, the generating polynomial, the formula for $T$, and the relation between the two counts. The count in Part 2 is proved too: for every board and army, the sum equals the number of arrangements that satisfy the three rules, and for standard chess that number is exactly
 
 ```
 23937533792747905898433845980097921846050276105440
 ```
+
+The proofs are kept with my other Lean proofs in a separate repository, `math-research`, which is not public yet. Earlier versions are in the git history of this repository, up to commit `34855b0`.
 
 That every legal position satisfies the three rules is argued in Part 2, not in Lean. The app's JavaScript is tested, not proved, and it computed the numbers for the other games in [the table below](#other-games).
 
@@ -261,7 +263,6 @@ styles.css
 src/counting.js         all of the mathematics, exact BigInt arithmetic
 src/app.js              the interface and visualizations
 tests/counting.test.js  tests, including brute-force checks
-lean/                   proofs of the counting formulas in Lean 4
 package.json            lets `npm test` run the tests
 .github/workflows/      runs the tests on every push
 .nojekyll               tells GitHub Pages to serve the files as they are
