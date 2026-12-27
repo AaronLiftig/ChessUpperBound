@@ -22,7 +22,7 @@ const sciHtml = (n) => {
   const m = s.match(/^(.*) × 10\^(\d+)$/);
   return m ? `${m[1]} × 10<sup>${m[2]}</sup>` : s;
 };
-const fmt = (n) => Number(n).toLocaleString("en-US");
+const fmt = (n) => n.toLocaleString("en-US");
 const plural = (n, word, many = word + "s") => `${fmt(n)} ${n === 1 ? word : many}`;
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 

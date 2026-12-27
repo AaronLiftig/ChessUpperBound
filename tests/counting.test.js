@@ -177,6 +177,19 @@ test("material count from the dynamic program matches enumeration", () => {
   assert.equal(materialCount(), 8694);
 });
 
+test("large custom armies preserve the exact material count", () => {
+  const types = [..."ABCDEFGHIJLMNOQRSTUVWXYZ"];
+  const params = {
+    rows: 12, cols: 12, pawns: 16,
+    army: Object.fromEntries(types.map(type => [type, 2])),
+    promotions: types,
+  };
+  // Coefficients of (3 + x + ... + x^16)^24, each weighted by 17 minus its exponent.
+  const count = 4_276_894_023_658_495_026n;
+  assert.equal(materialCount(params), count);
+  assert.equal(placementsUpperBound(params).materialsPerSide, count);
+});
+
 test("random materials are always feasible", () => {
   let seed = 7;
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };

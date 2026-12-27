@@ -1,18 +1,18 @@
 # Chess Upper Bound
 
-An exact upper bound on the number of chess positions, and a general formula for counting the piece combinations it is built on, with an interactive visualization of every part of the formula.
+An upper bound on the number of reachable chess piece placements, with an interactive visualization of each counting step and a general formula for the underlying piece combinations.
 
 **Live app:** https://aaronliftig.github.io/ChessUpperBound/
 
-**Upper bound: 2.394 × 10<sup>49</sup> positions**, exactly
+**The three-rule superset has about 2.394 × 10<sup>49</sup> placements.** Its exact size is
 
 ```
 23937533792747905898433845980097921846050276105440
 ```
 
-A position here is an arrangement of the men on the board.
+A placement records the pieces and their squares. The three rules describe a superset of the reachable placements.
 
-For comparison, John Tromp estimates the number of legal positions at about 4.8 × 10<sup>44</sup>. That figure is a statistical estimate, made by sampling random positions and checking which are legal, not a proven count. His positions also record whose turn it is and the castling and en passant rights, which are not counted here. The bound here is proven but much larger, because it keeps many arrangements that could never arise in a game, such as both kings in check.
+**Comparison with a different counting model.** John Tromp's random-sampling estimate is (4.79 ± 0.04) × 10<sup>44</sup> legal positions at 95% confidence. His state includes the side to move and castling and en passant rights. This repository counts board placements, including unreachable arrangements such as both kings in check.
 
 ## Background
 
@@ -160,7 +160,7 @@ Promotions enlarge each side's choices from 486 to 8,694. Each extra queen, rook
 
 The same reasoning works for armies other than the standard one, which is the question the generalization started from. See [Other games](#other-games) below.
 
-## Part 2: The upper bound on chess positions
+## Part 2: The upper bound on chess piece placements
 
 ### What is counted
 
@@ -168,19 +168,19 @@ Every arrangement of men on the board such that
 
 1. each side has exactly one king;
 2. no pawn stands on the first or last rank;
-3. each side's material can be reached from the starting army by captures and promotions. A side with $p$ pawns can have at most $8 - p$ promoted pieces, where a promoted piece is any copy beyond the starting count of queens (1), rooks (2), bishops (2) or knights (2).
+3. each side's material meets componentwise capture and promotion constraints. A side with $p$ pawns can have at most $8 - p$ pieces beyond the starting counts of queens (1), rooks (2), bishops (2) and knights (2) combined.
 
-Every legal position satisfies all three, for these reasons:
+Every reachable piece placement satisfies all three under the [FIDE Laws of Chess](https://handbook.fide.com/chapter/E012023):
 
 1. Each side starts with one king, and a king is never captured or promoted to.
 2. Pawns start on their side's second rank, only move forward, and must promote on reaching the last rank.
 3. Captures only remove men, and each promotion uses up one of a side's eight pawns. So a side with $p$ pawns left has promoted at most $8 - p$ times, and it has at most that many pieces beyond the starting counts.
 
-So the count is an upper bound on the number of legal positions. There are 8,694 possible materials per side, so the sum covers 75,585,636 pairs of materials.
+So the count is an upper bound on the number of reachable piece placements. There are 8,694 materials per side under the relaxed rules, so the sum covers 75,585,636 pairs of materials.
 
 ### The formula
 
-Let $L$ be the number of legal positions. For White's material $W$ and Black's material $B$, let $p_W$ and $p_B$ be the numbers of pawns, $n$ the number of kings and other pieces together, and $c$ the size of each group of identical pieces (for example $c = 2$ for a pair of white rooks). Then
+Let $L$ be the number of reachable piece placements. For White's material $W$ and Black's material $B$, let $p_W$ and $p_B$ be the numbers of pawns, $n$ the number of kings and other pieces together, and $c$ the size of each group of identical pieces (for example $c = 2$ for a pair of white rooks). Then
 
 $$
 L \;\le\; \sum_{W,\,B}\;
@@ -226,7 +226,7 @@ $$
 L \;\le\; \sum_{W,\,B}\binom{(r-2)f}{p_W+p_B}\binom{p_W+p_B}{p_W}\binom{rf-p_W-p_B}{n}\frac{n!}{\prod c!}
 $$
 
-| Game | Board | Army per side, besides the king | Materials per side | Positions at most |
+| Game | Board | Army per side, besides the king | Materials per side | Approximate size of the three-rule superset |
 |---|---|---|---|---|
 | Standard chess | 8 × 8 | 8 pawns, Q, 2 R, 2 B, 2 N | 8,694 | 2.39 × 10<sup>49</sup> |
 | Five bishops a side | 8 × 8 | 8 pawns, Q, 2 R, 5 B, 2 N | 13,842 | 1.60 × 10<sup>54</sup> |
@@ -248,10 +248,10 @@ placementsUpperBound({
 
 ## The app
 
-The app runs entirely in the browser with no build step, and all arithmetic is exact (JavaScript `BigInt`).
+The app runs entirely in the browser with no build step. Placement totals use JavaScript `BigInt`. Material counts use exact integer arithmetic and are returned as `BigInt` when they exceed the safe `Number` range.
 
 * **The formula.** Hover over any part, tap it, or tab to it with the keyboard, and a short description appears with its value for the current material. The board highlights what that part counts in the same colour. Click a part to keep it selected.
-* **One material at a time.** Set each side's pawns and pieces and see the value of each factor and their product. The controls only allow materials that captures and promotions can reach, and an unavailable button explains why when you press it. The board shows a random position that the term counts.
+* **One material at a time.** Set each side's pawns and pieces and see the value of each factor and their product. The controls enforce the material budget and board capacity. The board shows a random placement counted by the term.
 * **Design a different game.** Switch games from the menu at the top, or set the board size, the number of pawns, and the list of piece types yourself. Everything on the page recalculates for that game.
 * **Piece combinations.** Each kind of piece in the current game is a column; click cells to choose how many remain, and see which term of the nested sum your choice belongs to.
 

@@ -188,7 +188,7 @@ function sideWeights(p) {
   const max = maxCounts(p);
   const D = types.reduce((d, t) => d * factorial(max[t]), 1n);
   // dp: "n,e" -> [weight, count], n = pieces so far, e = promoted pieces so far
-  let dp = new Map([["0,0", [1n, 1]]]);
+  let dp = new Map([["0,0", [1n, 1n]]]);
   for (const t of types) {
     const next = new Map();
     for (const [key, [w, c]] of dp) {
@@ -197,14 +197,14 @@ function sideWeights(p) {
         const e2 = e + Math.max(0, k - p.army[t]);
         if (e2 > p.pawns) break;
         const k2 = `${n + k},${e2}`;
-        const prev = next.get(k2) ?? [0n, 0];
+        const prev = next.get(k2) ?? [0n, 0n];
         next.set(k2, [prev[0] + w * (factorial(max[t]) / factorial(k)), prev[1] + c]);
       }
     }
     dp = next;
   }
   const weights = new Map();
-  let materials = 0;
+  let materials = 0n;
   for (const [key, [w, c]] of dp) {
     const [n, e] = key.split(",").map(Number);
     for (let pawns = 0; pawns + e <= p.pawns; pawns++) {
@@ -213,10 +213,12 @@ function sideWeights(p) {
       materials += c;
     }
   }
-  return { weights, D, materials };
+  // Keep the existing Number result for callers whose counts fit exactly.
+  const exactCount = materials <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(materials) : materials;
+  return { weights, D, materials: exactCount };
 }
 
-// Number of materials one side can have.
+// Number of materials one side can have, as a BigInt above the safe Number range.
 export function materialCount(params) {
   return sideWeights(withDefaults(params)).materials;
 }
@@ -242,7 +244,7 @@ export function placementsUpperBound(params) {
   const p = withDefaults(params);
   const squares = p.rows * p.cols;
   const pawnSquares = Math.max(0, p.rows - 2) * p.cols;
-  const { weights, D } = sideWeights(p);
+  const { weights, D, materials } = sideWeights(p);
   const D2 = D * D;
   let scaled = 0n;
   const byPieces = new Map(); // total men on board -> scaled count
@@ -264,7 +266,7 @@ export function placementsUpperBound(params) {
   }
   if (scaled % D2 !== 0n) throw new Error("internal error: non-integer total");
   const unscale = (m) => new Map([...m].sort((a, b) => (a[0] > b[0] ? 1 : -1)).map(([k, v]) => [k, v / D2]));
-  return { total: scaled / D2, byPieces: unscale(byPieces), byPawns: unscale(byPawns), materialsPerSide: sideWeights(p).materials };
+  return { total: scaled / D2, byPieces: unscale(byPieces), byPawns: unscale(byPawns), materialsPerSide: materials };
 }
 
 /* ------------------------------------------------------------------ */
